@@ -637,7 +637,7 @@ class BackupControl(
         val bmd = b.bookMetaData as SwordBookMetaData
         if (b.isManuallyInstalledMyBibleBook) {
             addModuleFile(outFile, b.dbPath)
-            val name = b.dbPath.relativeTo(dirs.modulesDir).toString() + MYBIBLE_VERSIFICATION_SUFFIX
+            val name = b.dbPath.relativeTo(dirs.modulesDir).segments.joinToString("/") + MYBIBLE_VERSIFICATION_SUFFIX
             outFile.addVersification(name, b.bookMetaData.getProperty("Versification") ?: "KJVA")
         } else if (b.isManuallyInstalledMySwordBook) {
             addModuleFile(outFile, b.dbPath)

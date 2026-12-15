@@ -356,6 +356,19 @@ class ModuleArchiveExtractionTest {
         assertEquals("KJVA", installedVersification("RollbackLegacy"))
     }
 
+    /** Decisions saved by a Windows JVM before identities were made portable ("\" separator) must still apply. */
+    @Test
+    fun preFixWindowsDecisionRecordIsStillRead() = runBlocking {
+        org.junit.Assume.assumeTrue("Only a Windows JVM wrote '\\' identities", File.separatorChar == '\\')
+        File(downloadDir, "mybible").deleteRecursively()
+        val module = File(downloadDir, "mybible/LegacyWindowsRecord.SQLite3")
+        module.parentFile!!.mkdirs()
+        module.writeBytes(myBibleBytes())
+        decisionRecord(module.name, separator = "\\").apply { parentFile!!.mkdirs(); writeText("German") }
+        addManuallyInstalledMyBibleBooks(startupDiscovery = true)
+        assertEquals("German", installedVersification("LegacyWindowsRecord"))
+    }
+
     @Test
     fun failedReplacementLeavesRegisteredModuleImmediatelyUsable() = failedRegisteredReplacement { module, oldBytes ->
         assertArrayEquals(oldBytes, module.readBytes())
@@ -656,8 +669,8 @@ class ModuleArchiveExtractionTest {
         assertFalse(File(downloadDir, "mybible/distinctcase.sqlite3").exists())
     }
 
-    private fun decisionRecord(moduleName: String): File {
-        val identity = "modules/mybible/$moduleName"
+    private fun decisionRecord(moduleName: String, separator: String = "/"): File {
+        val identity = "modules/mybible$separator$moduleName"
         val hash = java.security.MessageDigest.getInstance("SHA-256").digest(identity.toByteArray())
             .joinToString("") { "%02x".format(it) }
         return File(SharedConstants.internalFilesDir, "mybible-versifications/$hash")
