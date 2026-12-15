@@ -87,7 +87,9 @@ class MyBibleSearchTest {
         books -= old // the reinstall replaces it in the registry
 
         val file = File(dir, "reinstall.SQLite3")
-        file.delete()
+        // Like the installer, release the open file first: Windows cannot delete a file a connection holds open.
+        net.bible.service.sword.releaseInstalledModuleFile(file.toOkioPath())
+        assertTrue("the old module file must be gone before the reinstall", file.delete())
         openSqlite(file.path).use { c ->
             schema.forEach { c.exec(it) }
             c.exec("INSERT INTO verses VALUES ($genesis, 1, 1, 'omega new text')")
